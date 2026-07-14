@@ -26,6 +26,7 @@ type StickyNote = {
   y: number;
   rotate: number;
   page: number;
+  user_id: string;
 };
 
 // Note size scales down on small screens so it never overwhelms a phone
@@ -69,6 +70,7 @@ function rowToNote(row: StickyNoteRow): StickyNote {
     y: row.y ?? 0,
     rotate: row.rotation ?? 0,
     page: row.page ?? 0,
+    user_id: row.user_id,
   };
 }
 
@@ -220,12 +222,10 @@ export default function ButtonModal({
       const { data: sessionData } = await supabase.auth.getSession();
       const uid = sessionData.session?.user?.id ?? null;
       setUserId(uid);
-      if (!uid) return;
 
       const { data, error } = await supabase
         .from("sticky_notes")
         .select("*")
-        .eq("user_id", uid)
         .order("created_at", { ascending: true });
 
       if (error) {
@@ -303,6 +303,7 @@ export default function ButtonModal({
       y: start.y,
       rotate: Math.random() * 8 - 4,
       page: currentPage,
+      user_id: userId ?? "",
     });
     setIsOpen(false);
   };
@@ -839,16 +840,17 @@ export default function ButtonModal({
                   </svg>
                 </button>
 
-                {/* Hapus (delete) */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDeleteNote(note.id);
-                  }}
-                  aria-label="Hapus surat ini"
-                  title="Hapus"
-                  className="
+                {/* Hapus (delete) - hanya tampil untuk pemilik note */}
+                {note.user_id === userId && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteNote(note.id);
+                    }}
+                    aria-label="Hapus surat ini"
+                    title="Hapus"
+                    className="
                     cursor-pointer h-7 w-7 sm:h-8 sm:w-8 rounded-full
                     flex items-center justify-center
                     border border-[#5c151b]
@@ -856,20 +858,21 @@ export default function ButtonModal({
                     active:translate-y-0.5 active:shadow-none
                     transition-all
                   "
-                  style={{
-                    backgroundImage:
-                      "radial-gradient(circle at 35% 30%, #b5424a, #7a2027 60%, #5c151b 100%)",
-                  }}
-                >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-                    <path
-                      d="M5 5l14 14M19 5L5 19"
-                      stroke="#f0d9b0"
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </button>
+                    style={{
+                      backgroundImage:
+                        "radial-gradient(circle at 35% 30%, #b5424a, #7a2027 60%, #5c151b 100%)",
+                    }}
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M5 5l14 14M19 5L5 19"
+                        stroke="#f0d9b0"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </button>
+                )}
               </div>
             )}
           </div>
