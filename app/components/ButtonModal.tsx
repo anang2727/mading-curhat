@@ -773,7 +773,7 @@ export default function ButtonModal({
         return (
           <div
             key={note.id}
-            className="fixed z-30"
+            className={`fixed ${isSelected ? "z-[60]" : "z-30"}`}
             style={{
               left: note.x,
               top: note.y,
@@ -798,7 +798,7 @@ export default function ButtonModal({
             {/* action buttons revealed on tap - game-style pill icons, no hover needed (touch friendly) */}
             {isSelected && (
               <div
-                className="absolute top-0 z-40 flex flex-col gap-1.5"
+                className="absolute top-0 z-[61] flex flex-col gap-1.5"
                 style={{ left: `calc(100% + 6px)` }}
               >
                 {/* Baca (read) - warm parchment/leather themed, matches the letter modal */}
